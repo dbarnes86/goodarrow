@@ -27,7 +27,7 @@ window.APP_CONFIG = {
   // The AdMob *app* IDs (with a ~) also go in ios/App/App/Info.plist (GADApplicationIdentifier) and
   // android/gradle.properties (admobAppId).
   admob: {
-    ios: { banner: '', interstitial: '' },
+    ios: { banner: 'ca-app-pub-8564236890120804/4318764667', interstitial: '' },
     android: { banner: 'ca-app-pub-8564236890120804/6860545405', interstitial: 'ca-app-pub-8564236890120804/1855630731' },
     interstitialEveryMinutes: 3          // at most one full-screen ad in this many minutes
   }
