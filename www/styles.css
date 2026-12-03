@@ -345,7 +345,8 @@ input[type="text"]{width:100%;height:54px;border-radius:14px;border:1.5px solid 
    This is an app, not a page: the document never scrolls. A game fits the screen, with the keys
    sized to the space left. Only the lobby's list and a tall sheet scroll, each inside itself. */
 html,body{height:100%;overflow:hidden}
-body{min-height:0;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+/* --ad-h is the height of the AdMob banner pinned below the page (0 with Pro, or while a sheet is open). */
+body{min-height:0;display:flex;flex-direction:column;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px + var(--ad-h,0px))}
 .screen{flex:1;min-height:0;width:100%;gap:12px}
 .scroll,.gtop{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;scrollbar-width:none}
 .scroll::-webkit-scrollbar,.gtop::-webkit-scrollbar,.panel::-webkit-scrollbar{display:none}

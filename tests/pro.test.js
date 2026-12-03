@@ -46,8 +46,26 @@ function fakeNative(opts) {
       presentPaywall: async () => { m.calls.push('paywall'); if (m.paywall === 'PURCHASED') m.entitled = true; return { result: m.paywall }; },
       presentCustomerCenter: async () => { m.calls.push('customerCenter'); },
     },
+    // AdMob stand-in: records what the app asks for. Ad calls go to m.ads, so purchase checks stay as they were.
+    AdMob: {
+      requestConsentInfo: async () => { m.ads.push('consentInfo'); return { status: opts.consent || 'NOT_REQUIRED', isConsentFormAvailable: true, canRequestAds: opts.consent !== 'DENIED', privacyOptionsRequirementStatus: opts.consent === 'REQUIRED' ? 'REQUIRED' : 'NOT_REQUIRED' }; },
+      showConsentForm: async () => { m.ads.push('consentForm'); return { status: 'OBTAINED', canRequestAds: true }; },
+      showPrivacyOptionsForm: async () => { m.ads.push('privacyForm'); },
+      trackingAuthorizationStatus: async () => ({ status: 'authorized' }),
+      requestTrackingAuthorization: async () => {},
+      initialize: async () => { m.ads.push('initialize'); },
+      showBanner: async (o) => { m.ads.push('showBanner:' + o.position); m.fire('bannerAdSizeChanged', { width: 390, height: 50 }); },
+      hideBanner: async () => { m.ads.push('hideBanner'); },
+      resumeBanner: async () => { m.ads.push('resumeBanner'); },
+      removeBanner: async () => { m.ads.push('removeBanner'); },
+      prepareInterstitial: async () => { m.ads.push('prepareInterstitial'); return {}; },
+      showInterstitial: async () => { m.ads.push('showInterstitial'); setTimeout(() => m.fire('interstitialAdDismissed'), 0); },
+      addListener: async (ev, fn) => { (m.listeners[ev] = m.listeners[ev] || []).push(fn); return { remove: async () => {} }; },
+    },
   };
-  window.Capacitor = { isNativePlatform: () => true, registerPlugin: (name) => plugins[name] };
+  m.ads = []; m.listeners = {};
+  m.fire = (ev, data) => (m.listeners[ev] || []).forEach((fn) => fn(data));
+  window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', registerPlugin: (name) => plugins[name] };
 }
 
 async function open(browser, base, opts) {
@@ -69,6 +87,14 @@ async function open(browser, base, opts) {
   return page;
 }
 const calls = (page) => page.evaluate(() => window.__mock.calls);
+const ads = (page) => page.evaluate(() => window.__mock.ads);
+const adHeight = (page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ad-h').trim());
+/** Play a two-player game of Count-Up to the end (eight rounds of three misses each). */
+async function finishGame(page) {
+  await page.click('#games [data-g="countup"]'); await page.waitForSelector('#setupSheet:not([hidden])'); await page.click('#suStart');
+  for (let d = 0; d < 48; d++) await page.click('#pad [data-x="miss"]');
+  await page.waitForSelector('#result:not([hidden])', { timeout: 10000 });
+}
 const lockedCount = (page) => page.locator('#games .gcard.locked').count();
 
 (async () => {
@@ -160,6 +186,67 @@ const lockedCount = (page) => page.locator('#games .gcard.locked').count();
     await page.click('#games [data-g="cricket"]');
     await page.waitForSelector('#paySheet:not([hidden])');
     assert.equal(await page.locator('#plans .plan').count(), 3);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+
+    step = 'ads: a free user gets a banner once consent allows, and room is made for it';
+    page = await open(browser, base, {});
+    await page.waitForFunction(() => window.__mock.ads.some((a) => a.startsWith('showBanner')));
+    let a = await ads(page);
+    assert.deepEqual(a.slice(0, 2), ['consentInfo', 'initialize'], 'consent is checked before ads start');
+    assert.ok(a.includes('showBanner:BOTTOM_CENTER') && a.includes('prepareInterstitial'));
+    assert.equal(await adHeight(page), '50px', 'the page leaves room for the banner');
+
+    step = 'ads: the banner hides under every sheet and comes back after';
+    await page.click('#openSet'); await page.waitForFunction(() => window.__mock.ads.includes('hideBanner'));
+    assert.equal(await adHeight(page), '0px');
+    await page.click('#setSheet [data-close]'); await page.waitForFunction(() => window.__mock.ads.includes('resumeBanner'));
+
+    step = 'ads: one interstitial when leaving a finished game, then none within the cap';
+    await finishGame(page);
+    assert.ok(!(await ads(page)).includes('showInterstitial'), 'no ad in the middle of a game or over the result');
+    await page.click('#result [data-a="again"]');
+    await page.waitForFunction(() => window.__mock.ads.filter((x) => x === 'showInterstitial').length === 1);
+    for (let d = 0; d < 48; d++) await page.click('#pad [data-x="miss"]');
+    await page.waitForSelector('#result:not([hidden])', { timeout: 10000 });
+    await page.click('#result [data-a="lobby"]');
+    await page.waitForTimeout(300);
+    assert.equal((await ads(page)).filter((x) => x === 'showInterstitial').length, 1, 'the frequency cap holds');
+
+    step = 'ads: buying Pro removes them for good';
+    await page.click('#games [data-g="golf"]'); await page.waitForSelector('#paySheet:not([hidden])');
+    await page.click('#payBuy'); await page.waitForSelector('#setupSheet:not([hidden])');
+    await page.waitForFunction(() => window.__mock.ads.includes('removeBanner'));
+    assert.equal(await adHeight(page), '0px');
+    await page.click('#setupSheet [data-close]');
+    await page.evaluate(() => { window.__mock.ads.length = 0; });
+    await finishGame(page); await page.click('#result [data-a="lobby"]'); await page.waitForTimeout(300);
+    assert.deepEqual(await ads(page), [], 'no ads of any kind with Pro');
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
+
+    step = 'ads: an existing Pro customer never sees one, and is never asked for ad consent';
+    page = await open(browser, base, { entitled: true });
+    await page.waitForFunction(() => document.querySelectorAll('#games .gcard.locked').length === 0);
+    await page.waitForTimeout(400);
+    assert.deepEqual(await ads(page), []);
+    await page.context().close();
+
+    step = 'ads: where consent is required the form is shown first, and Settings offers to change it';
+    page = await open(browser, base, { consent: 'REQUIRED' });
+    await page.waitForFunction(() => window.__mock.ads.some((a) => a.startsWith('showBanner')));
+    assert.deepEqual((await ads(page)).slice(0, 3), ['consentInfo', 'consentForm', 'initialize']);
+    await page.click('#openSet');
+    assert.ok(await page.locator('#adPrivacyRow').isVisible());
+    await page.click('#adPrivacy'); await page.waitForFunction(() => window.__mock.ads.includes('privacyForm'));
+    await page.context().close();
+
+    step = 'ads: when someone declines consent, no ad is requested and the app still works';
+    page = await open(browser, base, { consent: 'DENIED' });
+    await page.waitForTimeout(500);
+    a = await ads(page);
+    assert.ok(!a.includes('initialize') && !a.some((x) => x.startsWith('showBanner')), a.join());
+    await finishGame(page);
     assert.deepEqual(page.errors, []);
     await page.context().close();
 

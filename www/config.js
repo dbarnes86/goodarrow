@@ -19,5 +19,16 @@ window.APP_CONFIG = {
   // Android: Google Play has no standard EULA, so no terms link is shown there. Set one if goodarrow.app gets a terms page.
   termsUrlAndroid: '',
   manageUrlAndroid: 'https://play.google.com/store/account/subscriptions',
-  supportEmail: 'hello@lud.is'
+  supportEmail: 'hello@lud.is',
+
+  // Google AdMob, for the free version. Pro removes all ads.
+  // TODO before release: create the app in AdMob (one for iOS, one for Android), then a banner unit and an
+  // interstitial unit for each, and paste their IDs here. Empty IDs use Google's test ads, which earn nothing.
+  // The AdMob *app* IDs (with a ~) also go in ios/App/App/Info.plist (GADApplicationIdentifier) and
+  // android/gradle.properties (admobAppId).
+  admob: {
+    ios: { banner: '', interstitial: '' },
+    android: { banner: '', interstitial: '' },
+    interstitialEveryMinutes: 3          // at most one full-screen ad in this many minutes
+  }
 };

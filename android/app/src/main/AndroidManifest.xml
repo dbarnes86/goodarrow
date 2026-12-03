@@ -25,6 +25,11 @@
 
         </activity>
 
+        <!-- AdMob app ID, from admobAppId in android/gradle.properties (Google's test ID until the real one is set). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}"/>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

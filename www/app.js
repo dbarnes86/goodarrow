@@ -464,7 +464,8 @@
   function renderSettings() {
     var on = Pro.state.active;
     $('roast').checked = S.set.roast; $('haptic').checked = S.set.haptic;
-    $('subState').textContent = on ? 'Pro is active. Every game is unlocked.' : '301, 501 and Count-Up are free. Pro unlocks the other ten games.';
+    $('subState').textContent = on ? 'Pro is active. Every game is unlocked and there are no ads.' : '301, 501 and Count-Up are free, with ads. Pro unlocks the other ten games and removes ads.';
+    $('adPrivacyRow').hidden = on || !Ads.state.privacyRequired;
     $('setSub').textContent = on && Pro.native ? 'Manage purchase' : 'See Pro';
     $('setRestore').disabled = Pro.state.busy;
     var c = $('clearHist'); c.textContent = armed === 'clear' ? 'Tap again' : 'Clear'; c.className = 'btn' + (armed === 'clear' ? ' armed' : '');
@@ -582,7 +583,10 @@
     });
     on('result', 'click', function (e) {
       var a = e.target.dataset.a;
-      if (a === 'again') again(); else if (a === 'lobby') go('lobby'); else if (a === 'undo') undo();
+      // Leaving a finished game is the natural break for a full-screen ad (free version only, capped).
+      if (a === 'again') { Ads.betweenGames(); again(); }
+      else if (a === 'lobby') { Ads.betweenGames(); go('lobby'); }
+      else if (a === 'undo') undo();
     });
 
     /* settings */
@@ -615,8 +619,17 @@
       sh.addEventListener('click', function (e) { if (e.target === sh || e.target.closest('[data-close]')) closeSheet(sh.id); });
     });
 
+    // Keep the ad banner off every sheet: count open sheets whenever one is shown or hidden.
+    var sheetEls = document.querySelectorAll('.sheet');
+    var countSheets = function () { var n = 0; for (var k = 0; k < sheetEls.length; k++) if (!sheetEls[k].hidden) n++; Ads.sheets(n); };
+    var mo = new MutationObserver(countSheets);
+    for (var k = 0; k < sheetEls.length; k++) mo.observe(sheetEls[k], { attributes: true, attributeFilter: ['hidden'] });
+    countSheets();
+    on('adPrivacy', 'click', function () { Ads.privacyOptions(); });
+
     Pro.onChange(function () {
       if (!S) return;
+      Ads.proChanged();
       render();
       if (!$('paySheet').hidden) { if (Pro.state.active && Pro.native) unlocked(); else renderPay(); }
       if (!$('setSheet').hidden) renderSettings();
@@ -634,5 +647,5 @@
     render();
     if (first) openPlayer(0);
     return ready;
-  }).then(function () { render(); });
+  }).then(function () { render(); return Ads.init(); });   // ads start once we know whether this person has Pro
 })();

@@ -121,6 +121,7 @@
 
     <div class="group">
       <h3>Results</h3>
+      <div class="field" id="adPrivacyRow" hidden><label>Ad privacy choices<small>Change what you agreed to for ads</small></label><button type="button" class="btn" id="adPrivacy">Review</button></div>
       <div class="field"><label>Clear every saved result<small>This can't be undone</small></label><button type="button" class="btn" id="clearHist">Clear</button></div>
     </div>
 
@@ -142,14 +143,14 @@
         </button>
         <span class="pill gold">Good Arrows Pro</span>
         <h2 id="payTitle">Every game. Every night.</h2>
-        <p id="paySub">Ten more games for up to six players.</p>
+        <p id="paySub">Ten more games for up to six players, and no ads.</p>
       </div>
       <div class="paygames" id="payGames"></div>
       <ul class="perks">
         <li>All scored for you</li>
         <li>Up to six players</li>
         <li>Celebrations and roasts</li>
-        <li>Every result kept</li>
+        <li>No ads</li>
       </ul>
       <div class="plans" id="plans" role="radiogroup" aria-label="Plan"></div>
       <p class="fine" id="payFine">Monthly and yearly plans renew at the price shown until you cancel. Lifetime is a single payment. Payment is charged to your Apple Account. Cancel at least 24 hours before the renewal date in your App Store account settings. 301, 501 and Count-Up stay free.</p>
@@ -167,6 +168,7 @@
 <script src="engine.js"></script>
 <script src="store.js"></script>
 <script src="pro.js"></script>
+<script src="ads.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

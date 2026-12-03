@@ -59,6 +59,18 @@ npm run test:pro  # the purchase flow against a stand-in for RevenueCat (needs P
 
 `test:ui` covers first launch, the lobby and paywall, a 301 leg with a bust and a checkout, Count-Up, Golf with an edit, three-player Killer, Cricket, Around the Clock, and a reload mid-game.
 
+## Ads
+
+The free version shows Google AdMob ads: a banner at the bottom, and a full-screen ad when leaving a finished game, at most once every three minutes. Pro removes both. The logic is in `www/ads.js`.
+
+- Consent comes first: Google's consent form where the law needs it (UK, EEA, Switzerland), then Apple's tracking prompt on iPhone. Nothing is requested before consent allows it. Settings offers "Ad privacy choices" where required.
+- The banner hides whenever a sheet is open, so it never covers the paywall or Settings buttons, and the page leaves room for it through the `--ad-h` CSS variable.
+- Until real IDs are set, Google's test ads are used, which earn nothing. Before release, create the two apps and four ad units in AdMob, then set:
+  - unit IDs in `www/config.js` under `admob`
+  - the iOS app ID in `ios/App/App/Info.plist` (`GADApplicationIdentifier`)
+  - the Android app ID in `android/gradle.properties` (`admobAppId`)
+- Store paperwork for ads (App Privacy, Play data safety, "contains ads") is listed at the end of `resources/store/listing.md`.
+
 ## Android
 
 The Android app is in `android/`, built from the same `www/` code. Package `com.ludis.goodarrow`.

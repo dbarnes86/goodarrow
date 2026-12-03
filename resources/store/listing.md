@@ -59,7 +59,7 @@ BUILT FOR THE OCHE
 Every game explains its own rules before you start, so a new player can pick it up between throws.
 
 FREE AND PRO
-301, 501, 701 and Count-Up are free, with no ads. Good Arrows Pro unlocks the other ten games, monthly, yearly or once for life.
+301, 501, 701 and Count-Up are free, with ads. Good Arrows Pro unlocks the other ten games and removes all ads, monthly, yearly or once for life.
 
 Monthly and yearly plans renew automatically until cancelled. Cancel at least 24 hours before the renewal date in your App Store account settings.
 
@@ -111,3 +111,20 @@ They are rendered from the app itself by `npm run store-shots`, so re-run that a
 ## Product page header (optional)
 
 `resources/store/header/` has the header in both sizes App Store Connect supports: 5244 x 2950 and 3840 x 1646. Upload it under the version page, Product Page Information, Header and Search Results. It has no text on purpose: Apple lays the app's name and the Get button over it and crops it by device, so the board sits right of centre and the lower left stays dark. Re-render with `npm run header`.
+
+## Ads: what changes in the stores (free version shows AdMob ads)
+
+**App Store Connect, App Privacy.** Add these data types, all collected by Google AdMob in the free version:
+| Type | Purpose | Linked to the user | Used for tracking |
+|---|---|---|---|
+| Identifiers: Device ID | Third-Party Advertising | No | Yes |
+| Usage Data: Advertising Data | Third-Party Advertising, Analytics | No | Yes |
+| Usage Data: Product Interaction | Third-Party Advertising, Analytics | No | No |
+| Location: Coarse Location | Third-Party Advertising | No | No |
+| Diagnostics: Crash Data, Performance Data | App Functionality | No | No |
+
+Answer Yes to "used to track you". The app shows Apple's tracking prompt (App Tracking Transparency).
+
+**Play Console.** App content: set **Ads** to "Yes, my app contains ads". Data safety: add Device or other IDs (collected, shared with Google for advertising), App interactions, Diagnostics and Approximate location, all for Advertising or marketing and Analytics; data is encrypted in transit; users can request deletion through Google.
+
+**Description.** The App Store and Play descriptions say "no ads" for the free games. Change the free line to: "301, 501, 701 and Count-Up are free, with ads. Good Arrows Pro unlocks the other ten games and removes all ads."
