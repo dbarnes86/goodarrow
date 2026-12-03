@@ -22,12 +22,11 @@ window.APP_CONFIG = {
   supportEmail: 'hello@lud.is',
 
   // Google AdMob, for the free version. Pro removes all ads.
-  // TODO before release: create the app in AdMob (one for iOS, one for Android), then a banner unit and an
-  // interstitial unit for each, and paste their IDs here. Empty IDs use Google's test ads, which earn nothing.
-  // The AdMob *app* IDs (with a ~) also go in ios/App/App/Info.plist (GADApplicationIdentifier) and
-  // android/gradle.properties (admobAppId).
+  // Ad unit IDs from the Ludis AdMob account (publisher pub-8564236890120804). Clearing a platform's IDs
+  // falls back to Google's test ads. The AdMob *app* IDs (with a ~) are in ios/App/App/Info.plist
+  // (GADApplicationIdentifier) and android/gradle.properties (admobAppId).
   admob: {
-    ios: { banner: 'ca-app-pub-8564236890120804/4318764667', interstitial: '' },
+    ios: { banner: 'ca-app-pub-8564236890120804/4318764667', interstitial: 'ca-app-pub-8564236890120804/6293569194' },
     android: { banner: 'ca-app-pub-8564236890120804/6860545405', interstitial: 'ca-app-pub-8564236890120804/1855630731' },
     interstitialEveryMinutes: 3          // at most one full-screen ad in this many minutes
   }
