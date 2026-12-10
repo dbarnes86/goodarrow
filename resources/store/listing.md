@@ -86,7 +86,7 @@ No account or sign-in is needed. 301, 501, 701 and Count-Up are free. The other 
 
 ## Age rating
 
-Answer **None** or **No** to every question. That gives 4+. The app has no user-generated content, no web browsing, no chat, no gambling and no real-money prizes.
+Answer **None** or **No** to every question, except **Advertising: Yes** (the free version shows AdMob ads; Apple rejected 1.0.2 automatically until this was set). The app has no user-generated content, no web browsing, no chat, no gambling and no real-money prizes.
 
 ## App Privacy
 
